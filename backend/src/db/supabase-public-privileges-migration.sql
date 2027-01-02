@@ -30,23 +30,10 @@ BEGIN
     EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', item.tablename);
   END LOOP;
 
-  -- Secure defaults for the roles used to apply future migrations.
-  FOREACH owner_name IN ARRAY ARRAY['postgres', 'supabase_admin']
-  LOOP
-    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = owner_name) THEN
-      EXECUTE format('ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public REVOKE ALL ON TABLES FROM PUBLIC', owner_name);
-      EXECUTE format('ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public REVOKE ALL ON SEQUENCES FROM PUBLIC', owner_name);
-      EXECUTE format('ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC', owner_name);
-      FOREACH role_name IN ARRAY ARRAY['anon', 'authenticated']
-      LOOP
-        IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = role_name) THEN
-          EXECUTE format('ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public REVOKE ALL ON TABLES FROM %I', owner_name, role_name);
-          EXECUTE format('ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public REVOKE ALL ON SEQUENCES FROM %I', owner_name, role_name);
-          EXECUTE format('ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public REVOKE EXECUTE ON FUNCTIONS FROM %I', owner_name, role_name);
-        END IF;
-      END LOOP;
-    END IF;
-  END LOOP;
+  -- ALTER DEFAULT PRIVILEGES is intentionally omitted here: the runtime
+  -- Supabase pooler role may not own the target roles. Existing objects are
+  -- secured above; future objects are secured by their creating role's policy.
+
 END
 $$;
 
