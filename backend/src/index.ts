@@ -74,7 +74,16 @@ const healthCheck = async (_req: express.Request, res: express.Response) => {
   try {
     await query('SELECT 1');
     return res.json({ status: 'OK', database: 'connected', timestamp: new Date().toISOString() });
-  } catch {
+  } catch (error: unknown) {
+    const dbError = error as { message?: string; code?: string };
+    const safeMessage = (dbError.message || 'Unknown database error').replace(
+      /(postgres(?:ql)?:\/\/[^:\s]+:)[^@\s]+(@)/gi,
+      '$1[REDACTED]$2'
+    );
+    console.error('[DB] Health check failed:', {
+      code: dbError.code,
+      message: safeMessage,
+    });
     return res.status(503).json({ status: 'degraded', database: 'unavailable', timestamp: new Date().toISOString() });
   }
 };
