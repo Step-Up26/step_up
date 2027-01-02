@@ -2,11 +2,12 @@ services:
   - type: web
     name: stepup-api
     runtime: node
+    region: singapore
     rootDir: backend
     buildCommand: npm ci && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
-    autoDeploy: true
+    autoDeployTrigger: commit
     envVars:
       - key: NODE_ENV
         value: production
@@ -43,6 +44,7 @@ services:
   - type: cron
     name: stepup-auth-rate-limit-cleanup
     runtime: node
+    region: singapore
     rootDir: backend
     schedule: "17 * * * *"
     buildCommand: npm ci && npm run build
@@ -55,6 +57,7 @@ services:
   - type: cron
     name: stepup-expired-razorpay-payment-cleanup
     runtime: node
+    region: singapore
     rootDir: backend
     schedule: "*/15 * * * *"
     buildCommand: npm ci && npm run build
@@ -73,10 +76,11 @@ services:
   - type: worker
     name: stepup-email-worker
     runtime: node
+    region: singapore
     rootDir: backend
     buildCommand: npm ci && npm run build
     startCommand: npm run start:email-worker
-    autoDeploy: true
+    autoDeployTrigger: commit
     envVars:
       - key: NODE_ENV
         value: production
